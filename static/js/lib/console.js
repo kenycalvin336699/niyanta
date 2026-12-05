@@ -25,12 +25,14 @@ function frame(config) {
       <div class="console">
         <nav class="cnav" aria-label="${config.title}">
           <div class="cnav-head">${config.title}<small>${config.who(state.user)}</small></div>
-          ${config.tabs.map(
-            (tab) => html`
-              <a href="#${config.base}/${tab.key}" data-tab="${tab.key}" aria-current="false">
-                ${icon(tab.icon)}<span>${tab.label}</span><span class="cnav-badge" data-badge="${tab.key}" hidden></span>
-              </a>`
-          )}
+          <div class="cnav-tabs">
+            ${config.tabs.map(
+              (tab) => html`
+                <a href="#${config.base}/${tab.key}" data-tab="${tab.key}" aria-current="false">
+                  ${icon(tab.icon)}<span>${tab.label}</span><span class="cnav-badge" data-badge="${tab.key}" hidden></span>
+                </a>`
+            )}
+          </div>
         </nav>
         <div class="console-main" id="console-main" tabindex="-1"></div>
       </div>
@@ -50,7 +52,15 @@ export function failureBlock(problem) {
 
 function markCurrent(key) {
   for (const link of $$(".cnav a[data-tab]")) {
-    link.setAttribute("aria-current", link.dataset.tab === key ? "page" : "false");
+    const selected = link.dataset.tab === key;
+    link.setAttribute("aria-current", selected ? "page" : "false");
+    if (selected) {
+      const strip = link.parentElement;
+      const bounds = strip.getBoundingClientRect();
+      const tab = link.getBoundingClientRect();
+      if (tab.left < bounds.left) strip.scrollLeft += tab.left - bounds.left - 8;
+      if (tab.right > bounds.right) strip.scrollLeft += tab.right - bounds.right + 8;
+    }
   }
 }
 

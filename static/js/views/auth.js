@@ -36,6 +36,7 @@ function demoBox() {
       <div class="cluster">
         <button class="btn btn-sm" type="button" data-click="demo-fill" data-email="buyer@demo.local">${icon("cart")} Buyer</button>
         <button class="btn btn-sm" type="button" data-click="demo-fill" data-email="seller1@demo.local">${icon("store")} Seller</button>
+        <button class="btn btn-sm" type="button" data-click="demo-fill" data-email="delivery@demo.local">${icon("truck")} Delivery staff</button>
       </div>
     </div>`;
 }
@@ -46,7 +47,6 @@ function loginPage(next) {
   const workspaces = {
     seller: ["Seller sign in", "Manage your listings, orders and earnings."],
     delivery: ["Delivery staff sign in", "Sign in with the account your shop owner created for you."],
-    owner: ["Owner sign in", "Manage your shop, orders and margins."],
   };
   const workspace = Object.hasOwn(workspaces, area) ? workspaces[area] : null;
   return html`
@@ -75,7 +75,7 @@ function loginPage(next) {
             </p>`}
           </form>`}
         </div>
-        ${state.user ? "" : demoBox()}
+        ${state.user || area === "owner" ? "" : demoBox()}
       </div>
     </div>`;
 }

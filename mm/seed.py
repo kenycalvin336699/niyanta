@@ -17,6 +17,7 @@ from . import orders, security, settings
 from .util import now, to_iso
 
 DEMO_PASSWORD = "demo12345"
+DEMO_DELIVERY_EMAIL = "delivery@demo.local"
 
 ADDRESSES = [
     "Plot 14, Sardar Estate, Ajwa Road, Vadodara 390019",
@@ -160,6 +161,17 @@ def _quantity(rng, profile, price, unit):
     return rng.randint(1, 4)
 
 
+def ensure_demo_delivery(conn):
+    """Add the delivery login to an existing demo database once."""
+    if not settings.load(conn)["demo"] or conn.execute(
+            "SELECT 1 FROM users WHERE email = ?", (DEMO_DELIVERY_EMAIL,)).fetchone():
+        return
+    conn.execute(
+        "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'delivery') "
+        "ON CONFLICT(email) DO NOTHING",
+        ("Demo Delivery", DEMO_DELIVERY_EMAIL, security.hash_password(DEMO_PASSWORD)))
+
+
 def add_demo_data(conn, seed=7):
     """Add sample data. Returns True if it was added, False if skipped."""
     if conn.execute("SELECT 1 FROM users WHERE role = 'seller' LIMIT 1").fetchone():
@@ -211,6 +223,7 @@ def add_demo_data(conn, seed=7):
             conn.execute("UPDATE products SET stock = ? WHERE id = ?", (stock, product_id))
         _add_demo_payouts(conn, seller_ids)
         conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('demo_data', '1')")
+        ensure_demo_delivery(conn)
         conn.execute("COMMIT")
     except BaseException:
         conn.execute("ROLLBACK")

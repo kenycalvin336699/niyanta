@@ -52,7 +52,7 @@ MAX_UPLOAD_BYTES = 4 * 1024 * 1024
 # If you keep the starter password you are asked to change it at first login.
 # ---------------------------------------------------------------------------
 ADMIN_NAME = os.environ.get("MM_ADMIN_NAME", "Owner")
-ADMIN_EMAIL = os.environ.get("MM_ADMIN_EMAIL", "admin@materialmart.local")
+ADMIN_EMAIL = os.environ.get("MM_ADMIN_EMAIL", "admin@niyanta.local")
 DEFAULT_ADMIN_PASSWORD = "admin12345"
 ADMIN_PASSWORD = os.environ.get("MM_ADMIN_PASSWORD", DEFAULT_ADMIN_PASSWORD)
 

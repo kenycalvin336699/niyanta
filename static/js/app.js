@@ -170,7 +170,6 @@ function renderFooter() {
         ${links}
         ${user?.role === "seller" ? "" : html`<a href="#/seller">Seller dashboard</a>`}
         ${user?.role === "delivery" ? "" : html`<a href="#/delivery">Delivery staff</a>`}
-        ${user?.role === "admin" ? "" : html`<a href="#/owner">Owner console</a>`}
       `}</nav>
       <small>${config.tagline}</small>
     </div>`);

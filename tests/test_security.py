@@ -38,7 +38,7 @@ class SessionsAndHeaders(ShopTest):
         data = reply.json()
         self.assertIsNone(data["user"])
         self.assertTrue(data["csrf"])
-        self.assertEqual(data["config"]["site_name"], "MaterialMart")
+        self.assertEqual(data["config"]["site_name"], "Niyanta")
         self.assertEqual(data["config"]["profile"], "materials")
 
     def test_cookie_is_sent_once(self):

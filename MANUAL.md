@@ -56,7 +56,7 @@ How to run, use and look after the shop. You do not need to know programming for
 | **Seller** | Sign up, choose **Sell** | List items with their own price, keep stock, see their orders and earnings |
 | **Owner** | Made automatically the first time the shop starts | Everything: margins, all orders, sellers, payouts, people, settings |
 
-Nobody can become the owner through the website. The owner login is `admin@materialmart.local` with the starter password `admin12345`. **At the first login you must choose a new password.** To use a different owner email, start the shop once with `MM_ADMIN_EMAIL=you@example.com` (Windows: `set MM_ADMIN_EMAIL=you@example.com` first) on the very first run.
+Nobody can become the owner through the website. The owner login is `admin@niyanta.local` with the starter password `admin12345`. **At the first login you must choose a new password.** To use a different owner email, start the shop once with `MM_ADMIN_EMAIL=you@example.com` (Windows: `set MM_ADMIN_EMAIL=you@example.com` first) on the very first run.
 
 **Who sees which price?**
 

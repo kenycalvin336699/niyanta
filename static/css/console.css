@@ -406,3 +406,50 @@ code {
 @media (pointer: coarse) {
   .pill { min-height: 44px; }
 }
+
+.console { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.cnav {
+  position: static;
+  display: grid;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  background: var(--raised);
+  border: 1px solid var(--card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.cnav-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 14px 16px;
+  color: var(--accent);
+}
+.cnav-tabs { display: flex; gap: 4px; overflow-x: auto; padding: 4px 8px; }
+.cnav a {
+  flex: 0 0 auto;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.cnav a:hover { background: var(--surface-inset); }
+.cnav a[aria-current="page"] {
+  background: var(--surface-inset);
+  color: var(--accent);
+  box-shadow: inset 0 -3px var(--accent);
+}
+.console-title, .page-title { color: var(--accent); }
+.ledger, .stat {
+  background: var(--raised);
+  border: 1px solid var(--card);
+  box-shadow: var(--shadow);
+}
+.stat-attn { background: var(--accent-tint); }
+.stat-value, .lg-value { font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+.switch input:checked + .track, .pill[aria-current="true"] { background: var(--accent); }
+.chart .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }

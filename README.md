@@ -1,12 +1,12 @@
-# MaterialMart + QuickMart, merged
+# Niyanta
 
 One small online shop with **four roles**: sellers list items at their own price, you (the owner) add a margin, and buyers order at the final price. Buyers never see the seller's price or your margin. Sellers never see what buyers pay or who they are. Delivery staff see the contact, address and amount to collect for their assigned active orders.
 
-It is built from two earlier projects, **QuickMart** (a fast grocery storefront, Node.js) and **MaterialMart** (a building-materials marketplace, Python). You choose which kind of shop you want the first time you start it.
+On first launch, choose the building materials profile or the QuickMart grocery profile.
 
 | Shop type | Name | Sells | Starting margin | Delivery |
 |-----------|------|-------|-----------------|----------|
-| Building materials | MaterialMart | cement, bricks, steel, paint, pipes… | 10% | ₹40, free above ₹5,000 |
+| Building materials | Niyanta | cement, bricks, steel, paint, pipes… | 10% | ₹40, free above ₹5,000 |
 | Groceries | QuickMart | milk, vegetables, snacks, staples… | 20% | ₹25, free above ₹199 |
 
 All of these (and the shop name) can be changed later inside the website. Nothing needs to be edited in code.
@@ -34,13 +34,16 @@ Phone on the same Wi-Fi? Start with `python app.py --host 0.0.0.0`. The window s
 
 | Who | Email | Password |
 |-----|-------|----------|
-| Owner | `admin@materialmart.local` | `admin12345` (you must choose a new one at your first login) |
+| Owner | `admin@niyanta.local` | `admin12345` (you must choose a new one at your first login) |
 | Seller (sample data only) | `seller1@demo.local` | `demo12345` |
 | Buyer (sample data only) | `buyer@demo.local` | `demo12345` |
+| Delivery staff (sample data only) | `delivery@demo.local` | `demo12345` |
 
 The sample accounts are public (they are written here), so they are only for trying the shop. Before real customers use it, stop the site and run `python manage.py reset` to start clean.
 
 ---
+
+The owner uses the regular Sign in page. The Owner Console link appears only after signing in as the owner. There is no public owner demo login.
 
 ## The four areas
 
@@ -85,7 +88,7 @@ This is enforced on the server, not just hidden on the page. The tests scan ever
 
 ## What I kept, and what I dropped
 
-| From QuickMart (Node) I kept | From MaterialMart (Python) I kept |
+| From QuickMart (Node) I kept | From Niyanta (Python) I kept |
 |---|---|
 | The fast "quick commerce" shop front: category chips, live search, sold-out items greyed out | Three real roles: buyer, seller, owner, each with their own pages |
 | Slide-out cart with quantity buttons, delivery fee and "free above ₹X" | Margin on item, category or whole shop |
@@ -94,7 +97,7 @@ This is enforced on the server, not just hidden on the page. The tests scan ever
 | Stat tiles, an item table with a show/hide switch | Order steps (placed, confirmed, out for delivery, delivered, cancelled) |
 | The grocery starter catalogue | Seller earnings, owner dashboard, block users, sample data, tests, manual |
 
-| Dropped from QuickMart | Dropped from MaterialMart |
+| Dropped from QuickMart | Dropped from Niyanta |
 |---|---|
 | One shared "seller key" (`seller123`) in place of accounts | Pages built as text in Python, a reload on every click |
 | A JSON file as the database: the whole file is rewritten on every change, and a damaged file made it start again with sample data | Photos only as pasted links |

@@ -321,7 +321,7 @@ def _as_response(result):
 # The HTTP server
 # ---------------------------------------------------------------------------
 class Handler(http.server.BaseHTTPRequestHandler):
-    server_version = "MaterialMart/2.0"
+    server_version = "Niyanta/2.0"
     timeout = 30                      # drop slow or idle connections
 
     def do_GET(self):

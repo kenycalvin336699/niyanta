@@ -136,10 +136,10 @@ function shell() {
 function boardRow(product, f) {
   return html`
     <div class="board-row" data-hue="${hueOf(product)}">
+      <span class="featured-media">${productMedia(product)}</span>
       <div class="row-main">
         <div class="row-line">
           <a class="row-name" href="#${itemPath(f, product.id)}" data-click="shop-open" data-id="${product.id}">${product.name}</a>
-          <span class="row-dots" aria-hidden="true"></span>
           <span class="row-price">${money(product.price_paise)}<small>/ ${product.unit}</small></span>
         </div>
         ${product.spec ? html`<small class="row-spec">${product.spec}</small>` : ""}
@@ -169,9 +169,8 @@ function boardHtml(f, play) {
   return html`
     <section class="board${featured.length ? " has-featured" : ""}${play ? " first" : ""}" aria-labelledby="board-title">
       <div class="board-lead">
-        <h1 class="board-title" id="board-title">${config.board_title}</h1>
         <p class="board-promise">${icon("bolt")}<span>${config.delivery_promise}</span></p>
-        <p class="board-text">${config.tagline}.</p>
+        <h1 class="board-title" id="board-title">${config.tagline}</h1>
         <ul class="board-facts">
           <li>${icon("truck")}<span>${config.delivery_fee_paise
             ? config.free_delivery_above_paise
@@ -187,7 +186,7 @@ function boardHtml(f, play) {
       </div>
       ${featured.length ? html`
         <section class="board-featured" aria-labelledby="featured-title">
-          <h2 id="featured-title">${icon("box")} Featured products</h2>
+          <h2 id="featured-title">${icon("box")} ${config.board_title}</h2>
           <div class="board-rows">${featured.map((product) => boardRow(product, f))}</div>
         </section>` : ""}
     </section>`;
@@ -196,7 +195,7 @@ function boardHtml(f, play) {
 function railHtml(f) {
   const total = state.catalog.products.length;
   return html`
-    <h2 class="rail-title">Categories</h2>
+    <h2 class="rail-title">${icon("grid")} Categories</h2>
     <ul class="rail-list">
       <li>
         <a class="rail-item rail-all" href="#/" aria-current="${bool(!f.cat)}">

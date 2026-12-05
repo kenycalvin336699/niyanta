@@ -566,7 +566,7 @@ class RealProgram(unittest.TestCase):
         banner = out.decode("ascii")                                   # ASCII only, so any console copes
         self.assertIn("QuickMart is running", banner)
         self.assertIn("http://127.0.0.1:%d" % port, banner)
-        self.assertIn("admin@materialmart.local", banner)
+        self.assertIn("admin@niyanta.local", banner)
         self.assertIn("admin12345", banner)
         self.assertIn("seller1@demo.local", banner)
         self.assertNotIn("Traceback", err.decode("utf-8", "replace"))

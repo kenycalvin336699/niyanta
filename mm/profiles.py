@@ -14,7 +14,7 @@ PROFILES = {
     "materials": {
         "key": "materials",
         "label": "Building materials",
-        "site_name": "MaterialMart",
+        "site_name": "Niyanta",
         "tagline": "Building materials, delivered fast",
         "delivery_promise": "Delivery in 30–60 minutes",
         "board_title": "Today’s rates",

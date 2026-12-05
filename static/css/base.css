@@ -22,29 +22,29 @@
 
 :root {
   /* Ink and paper */
-  --ink: #1b1c20;
-  --ink-2: #383c44;
-  --muted: #555963;
-  --paper: #e4e5e9;
-  --card: #ffffff;
-  --line: #d8d9df;
-  --line-strong: #a2a5ae;
+  --ink: #232722;
+  --ink-2: #3d433c;
+  --muted: #565a50;
+  --paper: #ebe5d8;
+  --card: #fff8eb;
+  --line: #d9cfbc;
+  --line-strong: #938a79;
 
   /* Layered gray surfaces */
-  --surface: #f4f4f7;
-  --surface-inset: #e9eaee;
-  --surface-line: #d1d3db;
-  --panel-ink: #202127;
-  --panel-muted: #555963;
+  --surface: #f5eee1;
+  --surface-inset: #e8dfcf;
+  --surface-line: #cfc4af;
+  --panel-ink: #232722;
+  --panel-muted: #565a50;
 
   /* Teal actions and charcoal navigation */
-  --accent: #00605e;
-  --accent-hover: #004d4c;
-  --on-accent: #ffffff;
-  --on-ink: #ffffff;
-  --raised: linear-gradient(150deg, #fafafd, #eeeef2);
-  --accent-text: #005956;
-  --accent-tint: #dceeea;
+  --accent: #07585c;
+  --accent-hover: #03464b;
+  --on-accent: #fff8eb;
+  --on-ink: #fff8eb;
+  --raised: linear-gradient(150deg, #fbf5e9, #efe6d6);
+  --accent-text: #07575a;
+  --accent-tint: #dcece4;
 
   /* Status colours (always paired with a word, never colour alone) */
   --ok: #1b7a49;
@@ -72,7 +72,7 @@
   /* Shape and space */
   --radius-sm: 6px;
   --radius: 10px;
-  --radius-lg: 24px;
+  --radius-lg: 16px;
   --gutter: clamp(16px, 4vw, 32px);
   --maxw: 1280px;
   --safe-top: env(safe-area-inset-top, 0px);
@@ -80,8 +80,9 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --header-h: calc(68px + var(--safe-top));
-  --shadow: 0 1px 2px rgba(21, 33, 43, 0.08), 0 6px 18px rgba(21, 33, 43, 0.07);
-  --shadow-lift: 0 2px 4px rgba(21, 33, 43, 0.1), 0 12px 28px rgba(21, 33, 43, 0.14);
+  --shadow: 5px 6px 13px #55432624, -4px -4px 10px #fffaf1b8;
+  --shadow-lift: 8px 10px 24px #55432636, -4px -4px 12px #fffbf0bf;
+  --shadow-inset: inset 2px 3px 6px #59482b26, inset -2px -2px 5px #fffaf0d9;
 }
 
 @media (max-width: 899px) {

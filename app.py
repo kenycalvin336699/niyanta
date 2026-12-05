@@ -57,7 +57,7 @@ def ask(question, default):
 def ask_profile():
     print("\nFirst run: setting up your shop.\n")
     print("  What will you sell?")
-    print("    1. Building materials  (MaterialMart)")
+    print("    1. Building materials  (Niyanta)")
     print("    2. Groceries           (QuickMart)")
     return "grocery" if ask("  Choose 1 or 2 [1]: ", "1") == "2" else "materials"
 
@@ -106,6 +106,7 @@ def main(argv=None):
             else:
                 print("Sample data skipped: this shop already has sellers.")
 
+        seed.ensure_demo_delivery(conn)
         cfg = settings.load(conn)
         owner = conn.execute(
             "SELECT email, must_change_password FROM users WHERE role = 'admin' LIMIT 1").fetchone()
@@ -137,8 +138,8 @@ def main(argv=None):
             print("  Password:      %s   (you will be asked to choose a new one)"
                   % config.DEFAULT_ADMIN_PASSWORD)
     if has_demo:
-        print("  Demo logins:   seller1@demo.local, buyer@demo.local   password: %s"
-              % seed.DEMO_PASSWORD)
+        print("  Demo logins:   seller1@demo.local, buyer@demo.local, %s   password: %s"
+              % (seed.DEMO_DELIVERY_EMAIL, seed.DEMO_PASSWORD))
         print("  Demo accounts are for trying the site only. Start fresh before going live:")
         print("      python manage.py reset")
     print("")
