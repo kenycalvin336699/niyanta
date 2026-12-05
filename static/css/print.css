@@ -1,0 +1,22 @@
+/* Printing an order slip: only the slip is printed, plain black on white. */
+@page { margin: 14mm; }
+
+body { background: #fff; color: #000; }
+
+#header,
+#footer,
+#cartbar,
+#toasts,
+dialog,
+.skip,
+.no-print { display: none !important; }
+
+.print-only { display: block !important; }
+
+.slip { font-size: 11pt; line-height: 1.45; }
+.slip h1 { margin: 0 0 4pt; font-size: 22pt; }
+.slip p { margin: 0 0 8pt; }
+.slip table { width: 100%; margin: 10pt 0; border-collapse: collapse; }
+.slip th,
+.slip td { padding: 5pt 4pt; border-bottom: 0.75pt solid #888; text-align: left; }
+.slip .num { text-align: right; }

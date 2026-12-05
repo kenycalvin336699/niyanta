@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>{{site_name}}</title>
+  <meta name="description" content="{{tagline}}">
+  <meta name="theme-color" content="#f4f4f7">
+  <meta property="og:title" content="{{site_name}}">
+  <meta property="og:description" content="{{tagline}}">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/firasans-400.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="/static/fonts/firasans-600.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/shop.css">
+  <link rel="stylesheet" href="/static/css/console.css">
+  <link rel="stylesheet" href="/static/css/print.css" media="print">
+  <link rel="modulepreload" href="/static/js/app.js">
+</head>
+<body>
+  <a class="skip" href="#main" data-click="skip-main">Skip to content</a>
+  <div id="app" class="app">
+    <header id="header" class="site-header"></header>
+    <main id="main" class="site-main" tabindex="-1">
+      <div class="boot" role="status">Loading&hellip;</div>
+    </main>
+    <footer id="footer" class="site-footer"></footer>
+  </div>
+  <div id="cartbar" class="cartbar" hidden></div>
+  <dialog id="cart-drawer" class="drawer" aria-label="Your cart"></dialog>
+  <dialog id="modal" class="modal"></dialog>
+  <dialog id="confirm" class="modal narrow"></dialog>
+  <div id="toasts" class="toasts" popover="manual" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">This website needs JavaScript. Please turn it on in your browser and reload the page.</p></noscript>
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
