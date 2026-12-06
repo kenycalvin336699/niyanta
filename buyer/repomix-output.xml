@@ -1,0 +1,343 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+app/
+  src/
+    debug/
+      AndroidManifest.xml
+    main/
+      java/
+        com/
+          niyanta/
+            buyer/
+              MainActivity.java
+      res/
+        drawable/
+          niyanta_logo.xml
+      AndroidManifest.xml
+  build.gradle
+.gitignore
+README.md
+settings.gradle
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="app/src/debug/AndroidManifest.xml">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application android:usesCleartextTraffic="true" tools:replace="android:usesCleartextTraffic" />
+</manifest>
+</file>
+
+<file path="app/src/main/java/com/niyanta/buyer/MainActivity.java">
+package com.niyanta.buyer;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.webkit.CookieManager;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+public final class MainActivity extends Activity {
+    private final Uri shop = Uri.parse(BuildConfig.SHOP_URL);
+    private FrameLayout frame;
+    private WebView web;
+    private LinearLayout message;
+
+    @Override
+    public void onCreate(Bundle savedState) {
+        super.onCreate(savedState);
+        frame = new FrameLayout(this);
+        frame.setBackgroundColor(Color.rgb(235, 229, 216));
+        frame.setOnApplyWindowInsetsListener((view, insets) -> {
+            if (Build.VERSION.SDK_INT >= 30) {
+                var safe = insets.getInsets(WindowInsets.Type.systemBars() |
+                        WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+            } else {
+                view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
+                        insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+            }
+            return insets;
+        });
+        setContentView(frame);
+
+        if (BuildConfig.SHOP_URL.isEmpty()) {
+            showMessage("This build needs the Niyanta HTTPS address.", false);
+            return;
+        }
+        web = new WebView(this);
+        WebSettings settings = web.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setUserAgentString(settings.getUserAgentString() + " NiyantaBuyer/1");
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
+        web.setWebViewClient(new ShopClient());
+        frame.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        if (savedState == null || web.restoreState(savedState) == null) web.loadUrl(shop.toString());
+    }
+
+    private static int port(Uri url) {
+        return url.getPort() != -1 ? url.getPort() : "https".equals(url.getScheme()) ? 443 : 80;
+    }
+
+    private boolean sameOrigin(Uri url) {
+        return shop.getScheme().equals(url.getScheme())
+                && shop.getHost().equalsIgnoreCase(url.getHost()) && port(shop) == port(url);
+    }
+
+    private final class ShopClient extends WebViewClient {
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            if (!request.isForMainFrame()) return false;
+            Uri url = request.getUrl();
+            if (sameOrigin(url)) return false;
+            String scheme = url.getScheme();
+            if (request.hasGesture() && ("https".equals(scheme) || "tel".equals(scheme))) {
+                try {
+                    startActivity(new Intent("tel".equals(scheme) ? Intent.ACTION_DIAL : Intent.ACTION_VIEW, url));
+                } catch (ActivityNotFoundException error) {
+                    Toast.makeText(MainActivity.this, "No app can open this link.", Toast.LENGTH_SHORT).show();
+                }
+            }
+            return true;
+        }
+
+        @Override
+        public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+            if (request.isForMainFrame()) showMessage("Could not connect to Niyanta.", true);
+        }
+
+        @Override
+        public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse response) {
+            if (request.isForMainFrame()) showMessage("Niyanta could not load. Try again.", true);
+        }
+    }
+
+    private void showMessage(String text, boolean retry) {
+        if (message != null) frame.removeView(message);
+        message = new LinearLayout(this);
+        message.setOrientation(LinearLayout.VERTICAL);
+        message.setGravity(Gravity.CENTER);
+        message.setBackgroundColor(Color.rgb(235, 229, 216));
+        TextView label = new TextView(this);
+        label.setText(text);
+        label.setTextSize(18);
+        label.setGravity(Gravity.CENTER);
+        message.addView(label);
+        if (retry) {
+            Button button = new Button(this);
+            button.setText("Try again");
+            button.setOnClickListener(view -> {
+                frame.removeView(message);
+                message = null;
+                web.loadUrl(shop.toString());
+            });
+            message.addView(button);
+        }
+        frame.addView(message, new FrameLayout.LayoutParams(-1, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        if (web != null) web.saveState(state);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (message == null && web != null && web.canGoBack()) web.goBack();
+        else super.onBackPressed();
+    }
+}
+</file>
+
+<file path="app/src/main/res/drawable/niyanta_logo.xml">
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="430" android:viewportHeight="430">
+    <group android:translateX="-153" android:translateY="-153">
+        <path android:fillColor="#FFFFFF" android:pathData="M153,153H583V583H153Z" />
+        <path android:fillColor="#000000" android:pathData="M193 478L253 465V419L270 409V380L307 357H335V298L400 258L440 282V321L466 337V400L482 410V465L543 478H466V401L449 411V478H433V286L400 266V435L335 369H313L302 376V478H286V419L270 410V478ZM335 414L399 478H335Z" />
+    </group>
+</vector>
+</file>
+
+<file path="app/src/main/AndroidManifest.xml">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application
+        android:label="Niyanta Buyer"
+        android:icon="@drawable/niyanta_logo"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false"
+        android:enableOnBackInvokedCallback="false"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+</file>
+
+<file path="app/build.gradle">
+plugins {
+    id 'com.android.application' version '8.9.2'
+}
+
+def shopUrl = { String property, String fallback, boolean debug ->
+    String value = providers.gradleProperty(property).getOrElse(fallback)
+    if (value.isEmpty()) return '""'
+    URI uri = new URI(value)
+    if (!uri.host || uri.rawUserInfo || uri.rawQuery || uri.rawFragment ||
+            !(uri.rawPath in ['', '/']) || !(uri.scheme in (debug ? ['https', 'http'] : ['https']))) {
+        throw new GradleException(property + ' must be a shop origin, such as https://shop.example.com')
+    }
+    return '"' + uri.toASCIIString() + '"'
+}
+
+android {
+    namespace 'com.niyanta.buyer'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.niyanta.buyer'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    buildTypes {
+        debug {
+            buildConfigField 'String', 'SHOP_URL', shopUrl('niyantaDebugUrl', 'http://10.0.2.2:8000', true)
+        }
+        release {
+            buildConfigField 'String', 'SHOP_URL', shopUrl('niyantaReleaseUrl', '', false)
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+</file>
+
+<file path=".gitignore">
+.gradle/
+.idea/
+build/
+local.properties
+*.iml
+</file>
+
+<file path="README.md">
+# Niyanta Buyer for Android
+
+Open this `buyer` folder in Android Studio. The project uses Android SDK 35, Android Gradle Plugin 8.9.2, Gradle 8.11.1, and JDK 17 or an Android Studio Gradle JDK compatible with Gradle 8.11.1. Select an installed Gradle 8.11.1 distribution in Android Studio if prompted. This checkout has no Gradle wrapper.
+
+## Run locally
+
+1. From the Niyanta project root, start the website with `python app.py --host 0.0.0.0 --port 8000`.
+2. For the Android Studio emulator, run the debug configuration. It reaches the host at `http://10.0.2.2:8000`.
+3. For a real device on the same Wi-Fi, put `niyantaDebugUrl=http://YOUR_COMPUTER_LAN_IP:8000` in `buyer/gradle.properties` (create it if needed), sync Gradle, and run the debug build. Use the port shown by the Python server if you select another port.
+
+From a terminal with Gradle 8.11.1 installed, a debug build can also be made with `gradle assembleDebug` from this folder. The optional flag `-PniyantaDebugUrl=http://YOUR_COMPUTER_LAN_IP:8000` sets the debug server.
+
+## Release
+
+Set `niyantaReleaseUrl=https://YOUR_NIYANTA_HOST` as a Gradle property before building and signing. The release app requires HTTPS and displays a setup message when no host is configured. The shop must run the Niyanta backend that includes buyer-app sign-in restrictions.
+
+The app uses the existing mobile website in a WebView with its own cookies. Matching buyer credentials work here. The backend rejects credentials for other roles and ignores non-buyer sessions in this app. The normal website continues to support all roles. The app marker identifies the login context. Access to role-specific API endpoints still depends on the authenticated account role.
+</file>
+
+<file path="settings.gradle">
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'NiyantaBuyer'
+include ':app'
+</file>
+
+</files>

@@ -7,7 +7,7 @@ import { html, $, $$, mount, onClick, onSubmit, onInput, startEvents, debounce }
 import { icon, brandMark } from "./lib/icons.js";
 import { hooks } from "./lib/api.js";
 import {
-  state, loadSession, loadCatalog, signOut, subscribe, emit, setUser, canBuy, homePath,
+  state, loadSession, loadCatalog, signOut, subscribe, emit, setUser, canBuy, homePath, buyerApp,
 } from "./lib/store.js";
 import { addRoutes, setGuard, startRouter, navigate, parseHash, currentKey, safePath } from "./lib/router.js";
 import { openModal, closeModal, toast, toastError, setTitle } from "./lib/ui.js";
@@ -15,6 +15,7 @@ import { startCartUi } from "./lib/cartui.js";
 
 const android = /Android/i.test(navigator.userAgent);
 if (android) document.documentElement.classList.add("android");
+if (buyerApp) document.documentElement.classList.add("buyer-app");
 
 const view = (name) => () => import("./views/" + name + ".js");
 
@@ -44,6 +45,7 @@ setGuard((route, location_) => {
   // The owner's first password must be changed before anything else.
   if (user && user.must_change_password && (!route || route.key !== "account")) return "/account";
   if (!route) return null;
+  if (buyerApp && Array.isArray(route.roles) && !route.roles.includes("buyer")) return "/";
   if (user?.role === "delivery" && route.key === "shop") return "/delivery";
   if (route.key === "auth" && user) {
     if (location_.path === "/login" && location_.query.get("switch") === "1") return null;
@@ -176,8 +178,8 @@ function renderFooter() {
       <div class="footer-brand">${brandMark()}<strong>${config.site_name}</strong></div>
       <nav class="footer-links" aria-label="Footer">${user?.must_change_password ? "" : html`
         ${links}
-        ${user?.role === "seller" ? "" : html`<a href="#/seller">Seller dashboard</a>`}
-        ${user?.role === "delivery" ? "" : html`<a href="#/delivery">Delivery staff</a>`}
+        ${buyerApp || user?.role === "seller" ? "" : html`<a href="#/seller">Seller dashboard</a>`}
+        ${buyerApp || user?.role === "delivery" ? "" : html`<a href="#/delivery">Delivery staff</a>`}
       `}</nav>
       <small>${config.tagline}</small>
     </div>`);
@@ -246,8 +248,8 @@ onClick("android-menu", async () => {
     entries.push({ path: "/orders", label: "My orders", icon: "receipt" });
   } else {
     entries.push({ path: "/login", label: "Sign in", icon: "user" },
-      { path: "/signup", label: "Create account", icon: "plus" },
-      { path: "/seller", label: "Seller dashboard", icon: "box" },
+      { path: "/signup", label: "Create account", icon: "plus" });
+    if (!buyerApp) entries.push({ path: "/seller", label: "Seller dashboard", icon: "box" },
       { path: "/delivery", label: "Delivery staff", icon: "truck" });
   }
   if (user) entries.push({ path: "/account", label: "Account", icon: "user" });

@@ -7,7 +7,7 @@
 import { html, $, mount, onClick, onChange } from "../lib/dom.js";
 import { icon } from "../lib/icons.js";
 import {
-  state, loadCatalog, categoryOf, hueOf, canBuy, isBuyer, subscribe, homePath,
+  state, loadCatalog, categoryOf, hueOf, canBuy, isBuyer, subscribe, homePath, buyerApp,
 } from "../lib/store.js";
 import { productMedia, priceTag, emptyState, skeletonCards } from "../lib/parts.js";
 import { qtySlot } from "../lib/cartui.js";
@@ -160,7 +160,7 @@ function boardHtml(f, play) {
   const featured = (state.catalog.featured || []).map((id) => state.products.get(id)).filter(Boolean);
   let second;
   if (!state.user) {
-    second = html`<a class="btn btn-quiet btn-lg" href="#/signup?role=seller">Sell on ${config.site_name}</a>`;
+    second = buyerApp ? "" : html`<a class="btn btn-quiet btn-lg" href="#/signup?role=seller">Sell on ${config.site_name}</a>`;
   } else if (isBuyer()) {
     second = html`<a class="btn btn-quiet btn-lg" href="#/orders">My orders</a>`;
   } else {

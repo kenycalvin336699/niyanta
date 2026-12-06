@@ -45,6 +45,10 @@ The sample accounts are public (they are written here), so they are only for try
 
 The owner uses the regular Sign in page. The Owner Console link appears only after signing in as the owner. There is no public owner demo login.
 
+## Android Buyer app
+
+Open the [buyer project](buyer/README.md) in Android Studio. It connects to the same Niyanta shop and accepts buyer accounts.
+
 ## The four areas
 
 | Area | Link | What you can do |

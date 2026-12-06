@@ -11,6 +11,8 @@ import { get, post, setToken } from "./api.js";
 import { deliveryFee } from "./pricing.js";
 import { quantityText } from "./format.js";
 
+export const buyerApp = navigator.userAgent.split(/\s+/).includes("NiyantaBuyer/1");
+
 export const MAX_LINE_QTY = 10000;
 const CART_KEY = "mm_cart_v2";
 

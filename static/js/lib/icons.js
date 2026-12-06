@@ -69,14 +69,7 @@ export function icon(name, extra = "") {
   );
 }
 
-/** The brick-bond logo, drawn with the shop's orange. */
-export function brandMark(extra = "") {
-  return raw(
-    '<svg class="brand-mark' + (extra ? " " + extra : "") + '" viewBox="0 0 40 40" aria-hidden="true" focusable="false">' +
-      '<rect width="40" height="40" rx="9" fill="#07585c"/>' +
-      '<g stroke="#fff8eb" stroke-width="2.6" fill="none">' +
-      '<path d="M0 13.3h40M0 26.6h40"/>' +
-      '<path d="M20 0v13.3M10 13.3v13.3M30 13.3v13.3M20 26.6V40"/>' +
-      "</g></svg>"
-  );
+/** Shared website and browser brand mark. */
+export function brandMark() {
+  return raw('<img class="brand-mark" src="/static/favicon.svg" alt="" width="40" height="40">');
 }

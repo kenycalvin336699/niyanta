@@ -83,6 +83,8 @@ def signup(req):
     signup_throttle.record(req.client_ip)
 
     role = text_field(data, "role", "Account type", 1, 10)
+    if req.account_role and role != req.account_role:
+        raise ApiError(403, "Only buyer accounts can be created in the Buyer app.", code="app_role")
     if role not in ("buyer", "seller"):
         raise ApiError(400, "Choose whether you want to buy or sell.")
     name = text_field(data, "name", "Name", 2, 80)
@@ -125,6 +127,8 @@ def login(req):
     if user is None or not password_ok:
         login_throttle.record(throttle_key)
         raise ApiError(400, "Wrong email or password.")
+    if req.account_role and user["role"] != req.account_role:
+        raise ApiError(403, "Only buyer accounts can sign in to the Buyer app.", code="app_role")
     if not user["is_active"]:
         raise ApiError(403, "This account is blocked. Please contact the shop.", code="blocked")
 

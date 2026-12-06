@@ -142,6 +142,7 @@ class Request:
         self.query = query
         self.db = conn
         self.params = {}
+        self.account_role = "buyer" if "NiyantaBuyer/1" in handler.headers.get("User-Agent", "").split() else None
         self.cookies = _read_cookies(handler.headers.get("Cookie", ""))
         self.client_ip = _client_ip(handler)
         self.user = None            # dict of the signed-in person, or None
@@ -199,7 +200,8 @@ class Request:
             row = self.db.execute(
                 "SELECT * FROM users WHERE id = ? AND is_active = 1",
                 (session["user_id"],)).fetchone()
-            self.user = dict(row) if row else None
+            if row and (self.account_role is None or row["role"] == self.account_role):
+                self.user = dict(row)
 
     def ensure_session(self):
         """Give the visitor a session if they do not have one yet."""

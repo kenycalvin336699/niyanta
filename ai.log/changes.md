@@ -46,3 +46,67 @@
 **Changes:** `static/js/lib/dom.js` now explicitly initializes each Android expandable row as closed on every render, including list refreshes. The toggle updates the row class and its accessible expanded state together. `static/css/components.css` uses the row class to hide details and keep the summary visible, removing the dependency on the browser's CSS relational selector for this behavior. Desktop tables retain their layout.
 
 **Verification:** A JavaScript check exercised default closure, summary markup, repeat rendering, and both toggle directions. JavaScript syntax and whitespace checks passed. Live Android rendering was not verified.
+
+## 2026-12-06 — Niyanta Buyer Android project and new logo
+
+**Changed by:** Codex (OpenAI)
+
+**Request:** Start the Buyer Android app in its own folder, connect it to the Niyanta website, reject other roles even with valid credentials, and apply the supplied building logo.
+
+- `buyer/` contains the Android Studio project, Java WebView activity, manifests, launcher drawable, Gradle configuration, and emulator, physical device, and release setup instructions. Debug defaults to the host's port 8000 through the emulator. Release expects a configured HTTPS shop origin.
+- `mm/server.py` and `mm/api_public.py` recognize the Buyer app's request marker. The server rejects non-buyer sign-in and signup in that context and ignores existing sessions for other roles. Existing role checks still enforce API permissions. The regular website continues accepting its four roles.
+- `static/js/app.js`, `static/js/lib/store.js`, and the auth and shop views hide seller and delivery entry points in the Buyer app. `static/favicon.svg`, `static/js/lib/icons.js`, and the Android drawable use a vector redraw of the supplied black building mark. The project README links to the Buyer setup guide.
+
+**Verification:** Exercised real server dispatch against a temporary database. Buyer sign-in passed, valid seller, delivery, and owner accounts were denied in the app, existing sessions for other roles were ignored, seller signup was blocked in the app, and normal website sign-in passed for all roles. JavaScript syntax, XML parsing, 23 pricing tests, and whitespace checks passed.
+
+**Limitations:** Seller and Delivery Android projects are pending. No Android SDK platform or Gradle distribution was available in the workspace, and the download host could not be resolved. APK compilation and emulator testing were not performed.
+
+## 2026-12-06 — Buyer debug address for a physical phone
+
+**Changed by:** Codex (OpenAI)
+
+**Request:** Diagnose the Buyer app's white screen on a physical phone and use the PC's supplied LAN address.
+
+**Changes:** Added `buyer/gradle.properties` with the supplied host and port for the debug build. Release configuration is unaffected.
+
+**Verification:** Confirmed that the previously generated debug BuildConfig pointed to the emulator-only host and that the project reads the new property for debug builds. Attempted an offline rebuild. The sandbox blocked access to Gradle's lock file and blocked Gradle network initialization with a temporary cache. A new APK and phone connectivity were not verified.
+
+## 2026-12-06 — Buyer app top spacing
+
+**Changed by:** Codex (OpenAI)
+
+**Request:** Use the extra space at the top of the Buyer app on a physical Android phone.
+
+**Changes:** Updated `buyer/app/src/main/java/com/niyanta/buyer/MainActivity.java` to draw the native background behind the transparent status bar on Android 11 and newer. The native frame applies system-bar, display cutout, and keyboard insets once and consumes them before they reach the WebView. Older Android versions use the system-managed layout. The page stays below the clock and status icons.
+
+**Verification:** Compiled the Java activity against the installed Android 35 SDK with Java 17 compatibility. The whitespace check passed. The final layout was not verified on a physical phone.
+
+## 2026-12-06 — Roll back Buyer app startup layout change
+
+**Changed by:** Codex (OpenAI)
+
+**Request:** Restore Buyer app startup after it began closing immediately, and record the fix.
+
+**Changes:** Restored the prior startup and window inset handling in `buyer/app/src/main/java/com/niyanta/buyer/MainActivity.java`. Removed the new edge-to-edge window and status bar configuration introduced by the preceding spacing change. The previous top spacing can return. The configured shop address and buyer sign-in rules are unaffected.
+
+**Verification:** Recompiled the activity with Java 17 compatibility against Android SDK 35 and ran the whitespace check. ADB could not start its listener inside the sandbox, so the phone's crash trace was unavailable. The rollback is verified in source and compilation. The underlying crash cause and on-device startup remain unverified.
+
+## 2026-12-06 — Buyer app header spacing via website styles
+
+**Changed by:** Codex (OpenAI)
+
+**Request:** Reduce the extra top space in the Buyer app using the website UI, now that native startup works again.
+
+**Changes:** `static/js/app.js` adds a styling class only in the Buyer WebView, using the existing app marker. `static/css/shop.css` removes the redundant web status-bar inset in that app and tightens the compact header and category spacing while retaining a 44px search field. Native startup and browser layouts are unaffected.
+
+**Verification:** JavaScript syntax and whitespace checks passed. Physical phone rendering was not verified. This change addresses space inside the WebView. Any remaining space outside it would need a device check before changing native window behavior again.
+
+## 2026-12-06 — Buyer app launcher label
+
+**Changed by:** Codex (OpenAI)
+
+**Request:** Show the Buyer Android app as Niyanta on the phone.
+
+**Changes:** Set the Android application label in `buyer/app/src/main/AndroidManifest.xml` to Niyanta. The application ID and buyer-only sign-in behavior stay the same.
+
+**Verification:** Parsed the manifest and checked the application label. Whitespace checks passed. The installed launcher label was not verified on a device.

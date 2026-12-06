@@ -4,7 +4,7 @@
 
 import { html, $, mount, onClick, onSubmit, onChange, formValues } from "../lib/dom.js";
 import { icon } from "../lib/icons.js";
-import { state, signIn, signUp, signOut, homePath } from "../lib/store.js";
+import { state, signIn, signUp, signOut, homePath, buyerApp } from "../lib/store.js";
 import { navigate, safePath, parseHash } from "../lib/router.js";
 import { busy, formError, setTitle, toast, toastError } from "../lib/ui.js";
 
@@ -35,8 +35,8 @@ function demoBox() {
       <p class="muted">These sample accounts all use the password <strong>${DEMO_PASSWORD}</strong>.</p>
       <div class="cluster">
         <button class="btn btn-sm" type="button" data-click="demo-fill" data-email="buyer@demo.local">${icon("cart")} Buyer</button>
-        <button class="btn btn-sm" type="button" data-click="demo-fill" data-email="seller1@demo.local">${icon("store")} Seller</button>
-        <button class="btn btn-sm" type="button" data-click="demo-fill" data-email="delivery@demo.local">${icon("truck")} Delivery staff</button>
+        ${buyerApp ? "" : html`<button class="btn btn-sm" type="button" data-click="demo-fill" data-email="seller1@demo.local">${icon("store")} Seller</button>`}
+        ${buyerApp ? "" : html`<button class="btn btn-sm" type="button" data-click="demo-fill" data-email="delivery@demo.local">${icon("truck")} Delivery staff</button>`}
       </div>
     </div>`;
 }
@@ -81,20 +81,20 @@ function loginPage(next) {
 }
 
 function signupPage(role, next) {
-  const selling = role === "seller";
+  const selling = !buyerApp && role === "seller";
   return html`
     <div class="wrap">
       <div class="auth">
         <div class="panel auth-card">
           <div class="auth-head">
             <h1>Create your account</h1>
-            <p>It takes a minute. You can buy or sell with ${state.config.site_name}.</p>
+            <p>${buyerApp ? "Create a buyer account to place and track orders." : "You can buy or sell with " + state.config.site_name + "."}</p>
           </div>
           <form class="auth-body" data-submit="signup" novalidate>
-            <div class="seg seg-block" role="radiogroup" aria-label="I want to">
+            ${buyerApp ? html`<input type="hidden" name="role" value="buyer">` : html`<div class="seg seg-block" role="radiogroup" aria-label="I want to">
               <label><input type="radio" name="role" value="buyer" data-change="signup-role" ${selling ? "" : "checked"}><span>${icon("cart")} I want to buy</span></label>
               <label><input type="radio" name="role" value="seller" data-change="signup-role" ${selling ? "checked" : ""}><span>${icon("store")} I want to sell</span></label>
-            </div>
+            </div>`}
             <div class="field">
               <label for="name">Your name</label>
               <input class="input" id="name" name="name" autocomplete="name" required maxlength="80">

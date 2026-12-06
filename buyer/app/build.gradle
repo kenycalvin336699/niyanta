@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application' version '8.9.2'
+}
+
+def shopUrl = { String property, String fallback, boolean debug ->
+    String value = providers.gradleProperty(property).getOrElse(fallback)
+    if (value.isEmpty()) return '""'
+    URI uri = new URI(value)
+    if (!uri.host || uri.rawUserInfo || uri.rawQuery || uri.rawFragment ||
+            !(uri.rawPath in ['', '/']) || !(uri.scheme in (debug ? ['https', 'http'] : ['https']))) {
+        throw new GradleException(property + ' must be a shop origin, such as https://shop.example.com')
+    }
+    return '"' + uri.toASCIIString() + '"'
+}
+
+android {
+    namespace 'com.niyanta.buyer'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.niyanta.buyer'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    buildTypes {
+        debug {
+            buildConfigField 'String', 'SHOP_URL', shopUrl('niyantaDebugUrl', 'http://10.0.2.2:8000', true)
+        }
+        release {
+            buildConfigField 'String', 'SHOP_URL', shopUrl('niyantaReleaseUrl', '', false)
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

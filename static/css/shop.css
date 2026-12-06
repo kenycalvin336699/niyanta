@@ -981,3 +981,17 @@
 .android .rail-list { display: flex; width: max-content; gap: 6px; }
 .android .rail-item { min-height: 44px; width: auto; white-space: nowrap; }
 .android .shop-main { padding-top: 18px; }
+
+/* The Buyer WebView already sits inside the native status bar and cutout insets. */
+:root.buyer-app { --safe-top: 0px; }
+
+@media (max-width: 899px) {
+  :root.buyer-app { --header-h: 100px; }
+  .buyer-app .header-bar {
+    min-height: 0;
+    padding-block: 4px;
+    row-gap: 4px;
+  }
+  .buyer-app .search .input { min-height: 44px; }
+  .buyer-app .shop-layout .rail { margin-top: 6px; }
+}
