@@ -775,7 +775,7 @@ dialog, .menu-list { background: var(--raised); }
   text-align: start;
 }
 .android [data-android-fold] td[data-label=""]::before { content: none; }
-.android [data-android-fold] tr:has(.android-fold[aria-expanded="false"]) td:not(.cell-first) { display: none; }
+.android [data-android-fold] tr.android-fold-closed td:not(.cell-first) { display: none; }
 .android [data-android-fold] td.cell-first { justify-content: flex-start; padding-block: 0; }
 .android-fold-label { color: var(--muted); text-align: start; font-size: var(--t-sm); }
 .android-fold {
@@ -792,3 +792,13 @@ dialog, .menu-list { background: var(--raised); }
 }
 .android-fold span { width: 9px; height: 9px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .android-fold[aria-expanded="true"] span { transform: rotate(225deg); }
+.android [data-android-fold] td.cell-first { flex-wrap: wrap; }
+.android-fold-summary {
+  flex: 1 0 calc(100% - 52px);
+  order: 2;
+  margin: -8px 0 5px;
+  color: var(--muted);
+  text-align: start;
+}
+.android [data-android-fold] tr.android-fold-closed .cell-first .cell-name > span,
+.android [data-android-fold] tr:not(.android-fold-closed) .android-fold-summary { display: none; }

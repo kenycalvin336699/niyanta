@@ -37,7 +37,7 @@ function row(category, draft) {
           <span class="cell-name"><strong>${category.name}</strong></span>
         </div>
       </td>
-      <td class="num" data-label="Items">${number(category.products)}</td>
+      <td class="num" data-label="Items" data-fold-summary="${saved === "" ? "Shop-wide rate" : saved + "% margin"} · ${number(category.products)} items">${number(category.products)}</td>
       <td class="num" data-label="Margin">
         <span class="cell-pct">
           <input class="input input-sm cell-input wide" name="cat-${category.id}" data-cat="${category.id}" inputmode="decimal" value="${typed === null ? saved : typed}" placeholder="Shop-wide" autocomplete="off" aria-label="Margin for ${category.name}, in percent">

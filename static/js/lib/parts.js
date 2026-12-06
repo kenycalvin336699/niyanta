@@ -5,7 +5,7 @@
 
 import { html, imageUrl } from "./dom.js";
 import { icon } from "./icons.js";
-import { money, statusLabel, dateTime } from "./format.js";
+import { money, percent, statusLabel, dateTime } from "./format.js";
 import { state, emojiOf } from "./store.js";
 
 /** The item's photo, or the emoji of its category when it has none. */
@@ -53,10 +53,15 @@ export function skeletonCards(count = 8) {
 }
 
 /** Items, delivery and total. */
-export function totalsRows({ subtotal, fee, total }) {
+export function gstRow(rate, amount) {
+  return rate ? html`<div class="sum-row muted"><span>GST (${percent(rate / 100)})</span><span>${money(amount)}</span></div>` : "";
+}
+
+export function totalsRows({ subtotal, fee, gstRate, gst, total }) {
   return html`
     <div class="sum-row muted"><span>Items</span><span>${money(subtotal)}</span></div>
     <div class="sum-row muted"><span>Delivery</span><span>${fee ? money(fee) : "Free"}</span></div>
+    ${gstRow(gstRate, gst)}
     <div class="sum-row sum-total"><span>Total</span><span>${money(total)}</span></div>`;
 }
 

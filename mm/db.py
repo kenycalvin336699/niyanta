@@ -19,7 +19,7 @@ import sqlite3
 import config
 from . import profiles, security
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 NOW_SQL = "(strftime('%Y-%m-%dT%H:%M:%SZ','now'))"
 
@@ -93,6 +93,8 @@ CREATE TABLE IF NOT EXISTS orders (
     subtotal_paise     INTEGER NOT NULL,
     delivery_fee_paise INTEGER NOT NULL,
     total_paise        INTEGER NOT NULL,
+    gst_rate_bp        INTEGER NOT NULL DEFAULT 0,
+    gst_paise          INTEGER NOT NULL DEFAULT 0,
     created_at         TEXT NOT NULL DEFAULT %(now)s,
     updated_at         TEXT NOT NULL DEFAULT %(now)s
 );
@@ -207,10 +209,13 @@ def init_db(conn, profile_key=None):
     if version == 1:
         migrate_users(conn)
     conn.executescript(SCHEMA)
-    conn.execute("PRAGMA user_version = %d" % SCHEMA_VERSION)
-
     conn.execute("BEGIN IMMEDIATE")
     try:
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(orders)")}
+        for column in ("gst_rate_bp", "gst_paise"):
+            if column not in columns:
+                conn.execute("ALTER TABLE orders ADD COLUMN %s INTEGER NOT NULL DEFAULT 0" % column)
+        conn.execute("PRAGMA user_version = %d" % SCHEMA_VERSION)
         has_profile = conn.execute(
             "SELECT 1 FROM settings WHERE key = 'profile'").fetchone()
         if not has_profile:

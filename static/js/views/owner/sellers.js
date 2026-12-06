@@ -35,7 +35,7 @@ function sellerRow(seller) {
           ${seller.is_active ? "" : html`<span class="num-hot">Blocked</span>`}
         </span>
       </td>
-      <td class="num" data-label="Due now">${seller.due_paise ? html`<strong class="num-hot">${money(seller.due_paise)}</strong>` : html`<span class="muted">${money(0)}</span>`}</td>
+      <td class="num" data-label="Due now" data-fold-summary="${money(seller.due_paise)} due">${seller.due_paise ? html`<strong class="num-hot">${money(seller.due_paise)}</strong>` : html`<span class="muted">${money(0)}</span>`}</td>
       <td class="num" data-label="Paid so far">
         <span class="cell-two">
           <span>${money(seller.paid_paise)}</span>
@@ -68,7 +68,7 @@ function payoutsTable(payouts, withSeller) {
               <tr>
                 <td class="cell-first tight" data-label="Date">${dateTime(payout.created_at)}</td>
                 ${withSeller ? html`<td data-label="Seller">${payout.seller}</td>` : ""}
-                <td class="num" data-label="Amount"><strong>${money(payout.amount_paise)}</strong></td>
+                <td class="num" data-label="Amount" data-fold-summary="${money(payout.amount_paise)}"><strong>${money(payout.amount_paise)}</strong></td>
                 <td data-label="Note">${payout.note || html`<span class="muted">No note</span>`}</td>
               </tr>`
           )}

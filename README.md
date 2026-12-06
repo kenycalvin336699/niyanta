@@ -74,6 +74,10 @@ Buyer prices are rounded **up** to a whole rupee, so rounding never costs you mo
 
 Money is stored as whole paise and margins as whole basis points (12.5% = 1250). The browser and the server use the same rules, so the price you preview is the price buyers pay. The tests compare the two on about 20,000 sample prices and amounts.
 
+### GST at checkout
+
+Set the shop-wide **GST rate (%)** under **Owner → Settings → Prices and stock**. The default is 0%. Catalog prices include the owner’s markup. The cart and checkout add GST on the item subtotal, with delivery listed separately. Placed orders retain their original GST rate, GST amount, and total when the setting changes.
+
 ## Who sees what
 
 | | Seller price | Margin & profit | Buyer price | Customer name, phone, address |

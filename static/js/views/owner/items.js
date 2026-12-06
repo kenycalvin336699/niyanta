@@ -131,7 +131,7 @@ function row(item) {
           <small class="example" data-source>${SOURCE_WORDS[item.margin_source] || ""}</small>
         </span>
       </td>
-      <td class="num" data-label="Buyers pay">
+      <td class="num" data-label="Buyers pay" data-fold-summary="${money(item.buyer_price_paise)} · ${number(item.stock)} in stock">
         <span class="cell-two">
           <strong data-calc="buyer">${money(item.buyer_price_paise)}</strong>
           <small class="example">you earn <span data-calc="profit">${money(item.profit_paise)}</span></small>

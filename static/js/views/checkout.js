@@ -6,7 +6,7 @@
 import { html, $, mount, onSubmit, onInput, formValues } from "../lib/dom.js";
 import { icon } from "../lib/icons.js";
 import { post } from "../lib/api.js";
-import { state, loadCatalog, cartSummary, clearCart, applyProblems, subscribe } from "../lib/store.js";
+import { state, loadCatalog, loadSession, cartSummary, clearCart, applyProblems, subscribe } from "../lib/store.js";
 import { money, quantityText } from "../lib/format.js";
 import { emptyState, freeDelivery, totalsRows, mapAddressLink } from "../lib/parts.js";
 import { navigate } from "../lib/router.js";
@@ -110,7 +110,7 @@ export async function render(ctx) {
   problemsToShow = [];
   mount(ctx.root, html`<div class="wrap page"><div class="skeleton sk-checkout" aria-hidden="true"></div></div>`);
   try {
-    await loadCatalog(true);
+    await Promise.all([loadCatalog(true), loadSession()]);
   } catch (problem) {
     if (!state.catalog) throw problem;
   }
@@ -139,6 +139,7 @@ onSubmit("place-order", async (form) => {
     const result = await busy(button, () =>
       post("/api/orders", {
         items: summary.lines.map((line) => ({ id: line.product.id, qty: line.qty })),
+        expected_total_paise: summary.total,
         customer_name: values.customer_name,
         phone: values.phone,
         address: values.address,
@@ -150,6 +151,16 @@ onSubmit("place-order", async (form) => {
     toast("Order placed. Thank you!");
     navigate("/orders/" + result.order.id + "?placed=1", { replace: true });
   } catch (problem) {
+    if (problem.code === "total_changed") {
+      try {
+        await Promise.all([loadCatalog(true), loadSession()]);
+        const slot = $("#summary-slot", form);
+        if (slot) mount(slot, summaryHtml());
+      } catch (refreshProblem) {
+        formError(form, refreshProblem.message);
+        return;
+      }
+    }
     if (problem.code === "cart_changed") {
       problemsToShow = problem.data.problems || [];
       applyProblems(problemsToShow);

@@ -8,7 +8,7 @@ import { html, $, mount, remount, onClick, onInput, onSubmit, debounce } from ".
 import { icon } from "../../lib/icons.js";
 import { get, post, query } from "../../lib/api.js";
 import { money, number, plural, dateTime, quantityText, statusLabel, STATUS_ACTION } from "../../lib/format.js";
-import { statusChip, emptyState, orderTimeline, orderEvents, mapAddressLink } from "../../lib/parts.js";
+import { statusChip, emptyState, orderTimeline, orderEvents, mapAddressLink, gstRow } from "../../lib/parts.js";
 import { navigate } from "../../lib/router.js";
 import { pageHead, searchBox, routedModal } from "../../lib/console.js";
 import { busy, confirmDialog, toast, toastError } from "../../lib/ui.js";
@@ -63,7 +63,7 @@ function row(order) {
         </span>
       </td>
       <td class="num" data-label="Your margin">${money(order.margin_paise)}</td>
-      <td data-label="Status">${statusChip(order.status)}</td>
+      <td data-label="Status" data-fold-summary="${money(order.total_paise)} · ${statusLabel(order.status)}">${statusChip(order.status)}</td>
       <td class="fit" data-label="">
         <div class="row-actions">
           ${step ? html`<button class="btn btn-sm btn-primary" type="button" data-click="oor-advance" data-id="${order.id}" data-status="${step}">${STATUS_ACTION[step]}</button>` : ""}
@@ -142,7 +142,8 @@ function detailBody(order) {
           <div class="stack stack-s">
             <div class="sum-row muted"><span>Goods (buyer prices)</span><span>${money(order.subtotal_paise)}</span></div>
             <div class="sum-row muted"><span>Delivery</span><span>${order.delivery_fee_paise ? money(order.delivery_fee_paise) : "Free"}</span></div>
-            <div class="sum-row sum-total"><span>Order total</span><span>${money(order.total_paise)}</span></div>
+            ${gstRow(order.gst_rate_bp, order.gst_paise)}
+        <div class="sum-row sum-total"><span>Order total</span><span>${money(order.total_paise)}</span></div>
             <div class="sum-row muted"><span>Owed to sellers</span><span>${money(owedToSellers)}</span></div>
             <div class="sum-row"><strong>Your margin</strong><strong class="num-hot">${money(order.margin_paise)}</strong></div>
           </div>

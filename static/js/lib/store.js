@@ -230,7 +230,10 @@ export function cartSummary() {
   if (subtotal > 0 && config.delivery_fee_paise > 0 && config.free_delivery_above_paise > subtotal) {
     toFree = config.free_delivery_above_paise - subtotal;
   }
-  return { lines, subtotal, fee, total: subtotal + fee, toFree };
+  const gstRate = config.gst_rate_bp || 0;
+  const gst = Math.floor(subtotal / 10000) * gstRate +
+    Math.floor(((subtotal % 10000) * gstRate + 5000) / 10000);
+  return { lines, subtotal, fee, gst, gstRate, total: subtotal + fee + gst, toFree };
 }
 
 /**

@@ -104,11 +104,21 @@ def create_order(conn, cfg, user, data):
     fee = pricing.delivery_fee_paise(
         subtotal, cfg["delivery_fee_paise"], cfg["free_delivery_above_paise"])
 
+    gst_rate = cfg.get("gst_rate_bp", 0)
+    gst = (subtotal * gst_rate + 5000) // 10000
+    total = subtotal + fee + gst
+    if "expected_total_paise" in data:
+        expected = int_field(data, "expected_total_paise", "Expected total", 0)
+        if expected != total:
+            raise ApiError(409, "Your order total changed. Review it and place the order again.",
+                           code="total_changed")
+
     cursor = conn.execute(
         "INSERT INTO orders (buyer_id, customer_name, phone, address, note, payment_method, "
-        "subtotal_paise, delivery_fee_paise, total_paise) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "subtotal_paise, delivery_fee_paise, total_paise, gst_rate_bp, gst_paise) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (user["id"], details["customer_name"], details["phone"], details["address"],
-         details["note"], payment, subtotal, fee, subtotal + fee))
+         details["note"], payment, subtotal, fee, total, gst_rate, gst))
     order_id = cursor.lastrowid
 
     for product, quantity in lines:
@@ -222,6 +232,8 @@ def order_json(order, items, events, view):
         "subtotal_paise": order["subtotal_paise"],
         "delivery_fee_paise": order["delivery_fee_paise"],
         "total_paise": order["total_paise"],
+        "gst_rate_bp": order["gst_rate_bp"],
+        "gst_paise": order["gst_paise"],
         "items": lines,
         "events": events,
     }

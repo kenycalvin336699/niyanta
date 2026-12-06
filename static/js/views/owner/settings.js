@@ -11,6 +11,8 @@ import { loadSession } from "../../lib/store.js";
 import { pageHead, rupeesToPaise, paiseToRupees, wholeNumber } from "../../lib/console.js";
 import { busy, formError, toast } from "../../lib/ui.js";
 
+import { percentToBp } from "../../lib/pricing.js";
+
 let live = null;
 
 const PROFILE_WORDS = { materials: "Building materials", grocery: "Groceries" };
@@ -69,6 +71,11 @@ function paint(page) {
 
       <section class="panel stack stack-l">
         <h2 class="panel-title">Prices and stock</h2>
+        <div class="field">
+          <label for="oset-gst">GST rate (%)</label>
+          <input class="input" id="oset-gst" name="gst_rate" inputmode="decimal" value="${(s.gst_rate_bp || 0) / 100}" autocomplete="off">
+          <span class="hint">Applied to the item subtotal after markup. Set to 0 to turn it off.</span>
+        </div>
         <div class="form-grid">
           <div class="field">
             <label for="oset-low">Warn me when stock falls to</label>
@@ -139,7 +146,11 @@ onSubmit("oset-save", async (form) => {
   const low = wholeNumber(values.low_stock_threshold, 0, 100000);
   if (low === null) return complain(form, "low_stock_threshold", "The stock warning must be a whole number from 0 to 100,000.");
 
+  const gstRate = percentToBp(values.gst_rate);
+  if (gstRate === null || gstRate > 10000) return complain(form, "gst_rate", "Enter a GST rate between 0 and 100, with up to two decimal places.");
+
   const payload = {
+    gst_rate_bp: gstRate,
     site_name: siteName,
     tagline: String(values.tagline || "").trim(),
     delivery_promise: String(values.delivery_promise || "").trim(),

@@ -226,7 +226,7 @@ def order_csv(req):
     writer = csv.writer(out, lineterminator="\r\n")
     writer.writerow(["Order", "Placed (UTC)", "Status", "Customer", "Phone", "Address",
                      "Items", "Goods (INR)", "Delivery (INR)", "Total (INR)",
-                     "Margin (INR)", "Payment", "Note"])
+                     "Margin (INR)", "Payment", "Note", "GST rate (%)", "GST (INR)"])
     for o in loaded:
         writer.writerow([
             o["id"], o["created_at"], orders.status_label(o["status"]),
@@ -235,7 +235,8 @@ def order_csv(req):
             sum(i["quantity"] for i in o["items"]),
             _rupees(o["subtotal_paise"]), _rupees(o["delivery_fee_paise"]),
             _rupees(o["total_paise"]), _rupees(o["margin_paise"]),
-            _csv_text(o["payment_method"]), _csv_text(o["note"].replace("\n", " "))])
+            _csv_text(o["payment_method"]), _csv_text(o["note"].replace("\n", " ")),
+            _rupees(o["gst_rate_bp"]), _rupees(o["gst_paise"])])
     # The BOM makes Excel read the file as UTF-8.
     body = "﻿" + out.getvalue()
     filename = "orders-%s.csv" % now().strftime("%Y-%m-%d")

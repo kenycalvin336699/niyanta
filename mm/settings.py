@@ -19,11 +19,11 @@ def load(conn):
     def text(key):
         return stored.get(key, profile[key])
 
-    def number(key):
+    def number(key, default=None):
         try:
             return int(stored[key])
         except (KeyError, ValueError):
-            return profile[key]
+            return profile[key] if default is None else default
 
     return {
         "profile": profile["key"],
@@ -34,6 +34,7 @@ def load(conn):
         "delivery_fee_paise": number("delivery_fee_paise"),
         "free_delivery_above_paise": number("free_delivery_above_paise"),
         "global_margin_bp": number("global_margin_bp"),
+        "gst_rate_bp": number("gst_rate_bp", 0),
         "low_stock_threshold": number("low_stock_threshold"),
         "round_up": stored.get("round_up", "1") != "0",
         # True when sample sellers, items and orders were added (python app.py --demo).
@@ -50,7 +51,7 @@ def public(cfg):
     """The part of the settings that every visitor's browser receives."""
     return {key: cfg[key] for key in (
         "profile", "site_name", "tagline", "delivery_promise", "board_title",
-        "delivery_fee_paise", "free_delivery_above_paise", "low_stock_threshold",
+        "delivery_fee_paise", "free_delivery_above_paise", "low_stock_threshold", "gst_rate_bp",
         "noun", "search_placeholder", "units", "payment_methods", "demo")}
 
 
@@ -84,6 +85,8 @@ def save_from_request(conn, data):
                                          "Low stock warning", 0, 100000),
         "round_up": "1" if bool_field(data, "round_up") else "0",
     }
+    if "gst_rate_bp" in data:
+        clean["gst_rate_bp"] = int_field(data, "gst_rate_bp", "GST rate", 0, 10000)
     for key, value in clean.items():
         put(conn, key, value)
 

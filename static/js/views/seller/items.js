@@ -98,7 +98,7 @@ function row(item) {
           </span>
         </div>
       </td>
-      <td class="num" data-label="Your price"><span class="nowrap"><strong>${money(item.price_paise)}</strong> <span class="muted">/ ${item.unit}</span></span></td>
+      <td class="num" data-label="Your price" data-fold-summary="${money(item.price_paise)} · ${number(item.stock)} in stock"><span class="nowrap"><strong>${money(item.price_paise)}</strong> <span class="muted">/ ${item.unit}</span></span></td>
       <td class="num" data-label="In stock">
         <span class="cluster stock-cell">
           ${low ? html`<span class="chip ${item.stock === 0 ? "chip-bad" : "chip-warn"}">${item.stock === 0 ? "Out" : "Low"}</span>` : ""}

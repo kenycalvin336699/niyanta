@@ -5,7 +5,7 @@
 
 import { html, $, mount, remount, onClick } from "../../lib/dom.js";
 import { get } from "../../lib/api.js";
-import { money, number, quantityText, dateTime, plural } from "../../lib/format.js";
+import { money, number, quantityText, dateTime, plural, statusLabel } from "../../lib/format.js";
 import { statusChip, emptyState } from "../../lib/parts.js";
 import { pageHead } from "../../lib/console.js";
 import { busy, toastError } from "../../lib/ui.js";
@@ -80,7 +80,7 @@ function paint(page) {
                 <td class="num" data-label="Quantity">${quantityText(line.quantity, line.unit)}</td>
                 <td class="num" data-label="Your price">${money(line.price_paise)}</td>
                 <td class="num" data-label="You earn"><strong>${money(line.earn_paise)}</strong></td>
-                <td data-label="Status">${statusChip(line.status)}</td>
+                <td data-label="Status" data-fold-summary="${money(line.earn_paise)} · ${statusLabel(line.status)}">${statusChip(line.status)}</td>
               </tr>`
           )}
         </tbody>

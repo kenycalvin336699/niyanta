@@ -42,23 +42,20 @@ export const $$ = (selector, root = document) => Array.from(root.querySelectorAl
 
 export function mount(element, content) {
   const android = document.documentElement.classList.contains("android");
-  const expanded = new Set();
-  if (android) {
-    for (const button of element.querySelectorAll(".android-fold[aria-expanded='true']")) {
-      expanded.add(button.dataset.id);
-    }
-  }
   element.innerHTML = part(content);
   if (!android) return;
   for (const [tableIndex, table] of $$("table[data-android-fold]", element).entries()) {
     for (const [rowIndex, row] of $$(".cell-first", table).entries()) {
+      row.parentElement.classList.add("android-fold-closed");
       const title = row.textContent.trim();
       const label = row.parentElement.querySelector("[data-fold-label]")?.textContent.trim();
+      const summary = row.parentElement.querySelector("[data-fold-summary]")?.dataset.foldSummary;
       const key = tableIndex + ":" + rowIndex + ":" + title + ":" + (label || "");
       row.insertAdjacentHTML("beforeend", String(html`
         ${label ? html`<span class="android-fold-label">${label}</span>` : ""}
+        ${summary ? html`<small class="android-fold-summary">${summary}</small>` : ""}
         <button class="android-fold" type="button" data-click="android-fold" data-id="${key}"
-          aria-expanded="${expanded.has(key)}" aria-label="${label ? title + " · " + label : title} details">
+          aria-expanded="false" aria-label="${label ? title + " · " + label : title} details">
           <span aria-hidden="true"></span>
         </button>`));
     }
@@ -170,5 +167,6 @@ export function remount(element, content) {
 }
 
 onClick("android-fold", (button) => {
-  button.setAttribute("aria-expanded", button.getAttribute("aria-expanded") === "false");
+  const closed = button.closest("tr").classList.toggle("android-fold-closed");
+  button.setAttribute("aria-expanded", String(!closed));
 });

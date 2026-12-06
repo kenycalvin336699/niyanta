@@ -68,7 +68,7 @@ function row(user) {
       <td data-label="Role"><span class="chip ${owner ? "chip-dark" : user.role === "seller" ? "chip-hivis" : ""}">${ROLE_WORDS[user.role] || user.role}</span></td>
       <td class="tight" data-label="Joined">${dateOnly(user.created_at)}</td>
       <td class="tight" data-label="Activity">${activity(user)}</td>
-      <td data-label="Status">${user.is_active ? html`<span class="chip chip-ok">Active</span>` : html`<span class="chip chip-bad">Blocked</span>`}</td>
+      <td data-label="Status" data-fold-summary="${ROLE_WORDS[user.role]} · ${user.is_active ? "Active" : "Blocked"}">${user.is_active ? html`<span class="chip chip-ok">Active</span>` : html`<span class="chip chip-bad">Blocked</span>`}</td>
       <td class="fit" data-label="">
         ${owner
           ? ""

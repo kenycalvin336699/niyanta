@@ -8,7 +8,7 @@ import { icon } from "../lib/icons.js";
 import { get, post } from "../lib/api.js";
 import { state, loadCatalog, setQty, cartQty, maxQty } from "../lib/store.js";
 import { money, quantityText, dateTime, statusLabel } from "../lib/format.js";
-import { emptyState, statusChip, orderTimeline, orderEvents, mapAddressLink } from "../lib/parts.js";
+import { emptyState, statusChip, orderTimeline, orderEvents, mapAddressLink, gstRow } from "../lib/parts.js";
 import { openCart } from "../lib/cartui.js";
 import { busy, confirmDialog, setTitle, toast, toastError } from "../lib/ui.js";
 
@@ -47,6 +47,7 @@ function itemsPanel(order) {
       <div class="totals">
         <div class="sum-row muted"><span>Items</span><span>${money(order.subtotal_paise)}</span></div>
         <div class="sum-row muted"><span>Delivery</span><span>${order.delivery_fee_paise ? money(order.delivery_fee_paise) : "Free"}</span></div>
+        ${gstRow(order.gst_rate_bp, order.gst_paise)}
         <div class="sum-row sum-total"><span>Total</span><span>${money(order.total_paise)}</span></div>
       </div>
     </section>`;
@@ -81,6 +82,7 @@ function slip(order) {
         </tbody>
       </table>
       <p>Items ${money(order.subtotal_paise)} · Delivery ${order.delivery_fee_paise ? money(order.delivery_fee_paise) : "Free"}</p>
+      ${order.gst_rate_bp ? html`<p>GST: ${money(order.gst_paise)}</p>` : ""}
       <p><strong>Total ${money(order.total_paise)}</strong> · ${order.payment_method}</p>
     </section>`;
 }

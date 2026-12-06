@@ -7,7 +7,7 @@ import { html, $, mount } from "../../lib/dom.js";
 import { icon } from "../../lib/icons.js";
 import { get } from "../../lib/api.js";
 import { state } from "../../lib/store.js";
-import { money, number, plural, timeAgo } from "../../lib/format.js";
+import { money, number, plural, timeAgo, statusLabel } from "../../lib/format.js";
 import { statusChip, emptyState } from "../../lib/parts.js";
 import { createChart } from "../../lib/chart.js";
 import { pageHead, statTile, ledgerRow } from "../../lib/console.js";
@@ -53,7 +53,7 @@ function recentOrders(orders) {
                 <td data-label="Customer">${order.customer_name}</td>
                 <td class="tight" data-label="Placed">${timeAgo(order.created_at)}</td>
                 <td class="num" data-label="Total"><strong>${money(order.total_paise)}</strong></td>
-                <td data-label="Status">${statusChip(order.status)}</td>
+                <td data-label="Status" data-fold-summary="${money(order.total_paise)} · ${statusLabel(order.status)}">${statusChip(order.status)}</td>
               </tr>`
           )}
         </tbody>
