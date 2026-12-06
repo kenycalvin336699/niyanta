@@ -97,7 +97,7 @@ function paintList(page) {
   }
   remount(slot, html`
     <div class="table-wrap">
-      <table class="table table-stack">
+      <table data-android-fold class="table table-stack">
         <thead><tr><th>Person</th><th>Role</th><th>Joined</th><th>Activity</th><th>Status</th><th class="fit"><span class="vh">Actions</span></th></tr></thead>
         <tbody>${page.users.map(row)}</tbody>
       </table>

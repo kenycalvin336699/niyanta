@@ -179,7 +179,7 @@ function paintList(page) {
   const shown = rows.slice(0, page.shown);
   remount(slot, html`
     <div class="table-wrap">
-      <table class="table table-stack table-dense">
+      <table data-android-fold class="table table-stack table-dense">
         <thead>
           <tr>
             <th>Item</th><th class="num">Seller gets</th><th class="num">Margin</th><th class="num">Buyers pay</th>

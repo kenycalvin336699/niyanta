@@ -66,7 +66,7 @@ function paint(page) {
   }
   remount(slot, html`
     <div class="table-wrap">
-      <table class="table table-stack">
+      <table data-android-fold class="table table-stack">
         <thead>
           <tr><th>Order</th><th>Placed</th><th>Item</th><th class="num">Quantity</th><th class="num">Your price</th><th class="num">You earn</th><th>Status</th></tr>
         </thead>
@@ -76,7 +76,7 @@ function paint(page) {
               <tr class="${line.status === "cancelled" ? "is-off" : ""}">
                 <td class="cell-first" data-label="Order"><strong>#${line.order_id}</strong></td>
                 <td class="tight" data-label="Placed">${dateTime(line.created_at)}</td>
-                <td data-label="Item">${line.name}</td>
+                <td data-label="Item" data-fold-label>${line.name}</td>
                 <td class="num" data-label="Quantity">${quantityText(line.quantity, line.unit)}</td>
                 <td class="num" data-label="Your price">${money(line.price_paise)}</td>
                 <td class="num" data-label="You earn"><strong>${money(line.earn_paise)}</strong></td>

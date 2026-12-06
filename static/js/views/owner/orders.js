@@ -90,7 +90,7 @@ function paintList(page) {
   }
   remount(slot, html`
     <div class="table-wrap">
-      <table class="table table-stack table-dense">
+      <table data-android-fold class="table table-stack table-dense">
         <thead>
           <tr><th>Order</th><th>Customer</th><th>Placed</th><th class="num">Total</th><th class="num">Your margin</th><th>Status</th><th class="fit"><span class="vh">Actions</span></th></tr>
         </thead>

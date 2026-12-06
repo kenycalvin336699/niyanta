@@ -60,7 +60,7 @@ function sellerRow(seller) {
 function payoutsTable(payouts, withSeller) {
   return html`
     <div class="table-wrap table-bare">
-      <table class="table table-stack">
+      <table data-android-fold class="table table-stack">
         <thead><tr><th>Date</th>${withSeller ? html`<th>Seller</th>` : ""}<th class="num">Amount</th><th>Note</th></tr></thead>
         <tbody>
           ${payouts.map(
@@ -99,7 +99,7 @@ function paint(page) {
     ${page.sellers.length
       ? html`
         <div class="table-wrap">
-          <table class="table table-stack table-dense">
+          <table data-android-fold class="table table-stack table-dense">
             <thead>
               <tr>
                 <th>Seller</th><th class="num">Due now</th><th class="num">Paid so far</th>

@@ -141,7 +141,7 @@ function paintList(page) {
   const shown = rows.slice(0, page.shown);
   remount(slot, html`
     <div class="table-wrap">
-      <table class="table table-stack">
+      <table data-android-fold class="table table-stack">
         <thead><tr><th>Item</th><th class="num">Your price</th><th class="num">In stock</th><th>In the shop</th><th class="fit"><span class="vh">Actions</span></th></tr></thead>
         <tbody>${shown.map(row)}</tbody>
       </table>

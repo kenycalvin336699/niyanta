@@ -41,7 +41,28 @@ export const $ = (selector, root = document) => root.querySelector(selector);
 export const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
 export function mount(element, content) {
+  const android = document.documentElement.classList.contains("android");
+  const expanded = new Set();
+  if (android) {
+    for (const button of element.querySelectorAll(".android-fold[aria-expanded='true']")) {
+      expanded.add(button.dataset.id);
+    }
+  }
   element.innerHTML = part(content);
+  if (!android) return;
+  for (const [tableIndex, table] of $$("table[data-android-fold]", element).entries()) {
+    for (const [rowIndex, row] of $$(".cell-first", table).entries()) {
+      const title = row.textContent.trim();
+      const label = row.parentElement.querySelector("[data-fold-label]")?.textContent.trim();
+      const key = tableIndex + ":" + rowIndex + ":" + title + ":" + (label || "");
+      row.insertAdjacentHTML("beforeend", String(html`
+        ${label ? html`<span class="android-fold-label">${label}</span>` : ""}
+        <button class="android-fold" type="button" data-click="android-fold" data-id="${key}"
+          aria-expanded="${expanded.has(key)}" aria-label="${label ? title + " · " + label : title} details">
+          <span aria-hidden="true"></span>
+        </button>`));
+    }
+  }
 }
 
 /** Links and photos that come from data must pass through these. */
@@ -147,3 +168,7 @@ export function remount(element, content) {
     if (match.tagName === "INPUT" && match.type === "text") match.select();
   }
 }
+
+onClick("android-fold", (button) => {
+  button.setAttribute("aria-expanded", button.getAttribute("aria-expanded") === "false");
+});

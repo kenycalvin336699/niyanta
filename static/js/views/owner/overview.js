@@ -43,7 +43,7 @@ function recentOrders(orders) {
   }
   return html`
     <div class="table-wrap table-bare">
-      <table class="table table-stack">
+      <table data-android-fold class="table table-stack">
         <thead><tr><th>Order</th><th>Customer</th><th>Placed</th><th class="num">Total</th><th>Status</th></tr></thead>
         <tbody>
           ${orders.map(

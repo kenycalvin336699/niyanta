@@ -80,7 +80,7 @@ function paint(page, draft) {
           <span class="muted">Leave a box empty to use the shop-wide margin</span>
         </div>
         <div class="table-wrap table-bare">
-          <table class="table table-stack">
+          <table data-android-fold class="table table-stack">
             <thead>
               <tr><th>Category</th><th class="num">Items</th><th class="num">Margin</th><th class="num">A ₹1,000 item sells for</th><th class="fit"><span class="vh">Actions</span></th></tr>
             </thead>

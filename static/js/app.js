@@ -10,8 +10,11 @@ import {
   state, loadSession, loadCatalog, signOut, subscribe, emit, setUser, canBuy, homePath,
 } from "./lib/store.js";
 import { addRoutes, setGuard, startRouter, navigate, parseHash, currentKey, safePath } from "./lib/router.js";
-import { closeModal, toast, toastError, setTitle } from "./lib/ui.js";
+import { openModal, closeModal, toast, toastError, setTitle } from "./lib/ui.js";
 import { startCartUi } from "./lib/cartui.js";
+
+const android = /Android/i.test(navigator.userAgent);
+if (android) document.documentElement.classList.add("android");
 
 const view = (name) => () => import("./views/" + name + ".js");
 
@@ -144,7 +147,12 @@ function renderHeader() {
           <span class="search-key" aria-hidden="true">/</span>
           <button class="search-clear" type="button" data-click="clear-search" aria-label="Clear search" ${value ? "" : "hidden"}>${icon("x")}</button>
         </form>`}
-      <nav class="header-end" aria-label="Your account">${headerEnd()}</nav>
+      <nav class="header-end" aria-label="Your account">
+        <div class="header-actions">${headerEnd()}</div>
+        ${android && !locked ? html`
+          <button class="header-link" type="button" data-click="android-menu" aria-haspopup="dialog">${icon("menu")} Menu</button>
+        ` : ""}
+      </nav>
     </div>`);
 }
 
@@ -222,6 +230,50 @@ document.addEventListener("keydown", (event) => {
 // ---------------------------------------------------------------------------
 // Other buttons that work on every page
 // ---------------------------------------------------------------------------
+onClick("android-menu", async () => {
+  const user = state.user;
+  const entries = [];
+  const role = user?.role;
+  const base = role === "admin" ? "owner" : role === "seller" ? "seller" : "";
+  if (role !== "delivery") entries.push({ path: "/", label: "Shop", icon: "store" });
+  if (base) {
+    const { tabs } = await view(base)();
+    if (state.user !== user) return;
+    entries.push(...tabs.map((tab) => ({ ...tab, path: "/" + base + "/" + tab.key })));
+  } else if (role === "delivery") {
+    entries.push({ path: "/delivery", label: "My deliveries", icon: "truck" });
+  } else if (role === "buyer") {
+    entries.push({ path: "/orders", label: "My orders", icon: "receipt" });
+  } else {
+    entries.push({ path: "/login", label: "Sign in", icon: "user" },
+      { path: "/signup", label: "Create account", icon: "plus" },
+      { path: "/seller", label: "Seller dashboard", icon: "box" },
+      { path: "/delivery", label: "Delivery staff", icon: "truck" });
+  }
+  if (user) entries.push({ path: "/account", label: "Account", icon: "user" });
+  const current = parseHash().path;
+  const dialog = openModal({
+    title: "Menu",
+    body: html`<nav class="android-menu-links" aria-label="Workspace">
+      ${entries.map((entry) => {
+        const selected = current === entry.path ||
+          (entry.path !== "/" && current.startsWith(entry.path + "/")) ||
+          (base && current === "/" + base && entry.path === current + "/overview");
+        return html`<a href="#${entry.path}" aria-current="${selected ? "page" : "false"}" data-click="android-menu-link">
+          ${icon(entry.icon)}<span>${entry.label}</span>
+        </a>`;
+      })}
+      ${user ? html`<button type="button" data-click="sign-out">${icon("logout")} Sign out</button>` : ""}
+    </nav>`,
+  });
+  dialog.classList.add("android-menu");
+});
+
+onClick("android-menu-link", (link) => {
+  closeModal();
+  navigate(link.hash.slice(1));
+});
+
 onClick("close-modal", () => closeModal());
 
 // "Skip to content" must not change the page address, so it only moves the focus.
@@ -238,6 +290,7 @@ onClick("sign-out", async () => {
     toastError(problem);
     return;
   }
+  if ($("#modal.android-menu[open]")) closeModal();
   toast("You are signed out.");
   navigate("/", { replace: true });
 });

@@ -442,7 +442,7 @@ export async function render(ctx) {
 }
 
 function bringListIntoView() {
-  const target = $("#items");
+  const target = $(document.documentElement.classList.contains("android") ? "#list-slot" : "#items");
   if (!target) return;
   const top = target.getBoundingClientRect().top + window.scrollY - (window.innerWidth < 900 ? 116 : 84);
   if (window.scrollY > top + 4) window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
@@ -500,7 +500,7 @@ onClick("shop-open", (element) => {
 });
 
 onClick("shop-scroll", () => {
-  const target = $("#items");
+  const target = $(document.documentElement.classList.contains("android") ? "#list-slot" : "#items");
   if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
